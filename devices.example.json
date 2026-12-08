@@ -1,0 +1,14 @@
+{
+  "active": "living-room-tv",
+  "pin": "",
+  "devices": [
+    {
+      "id": "living-room-tv",
+      "name": "Living Room TV",
+      "lanIp": "192.168.1.100",
+      "tailscaleIp": "",
+      "port": 5555,
+      "model": ""
+    }
+  ]
+}
