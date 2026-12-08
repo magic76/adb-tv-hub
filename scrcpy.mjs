@@ -146,6 +146,7 @@ export class ScrcpyManager {
   constructor() {
     this.serial = null;
     this.presetKey = 'std';
+    this.displayId = 0;
     this.proc = null;
     this.vSock = null;
     this.cSock = null;
@@ -160,15 +161,17 @@ export class ScrcpyManager {
     this.starting = null;
   }
 
-  async attachClient(ws, serial, presetKey = 'std') {
+  async attachClient(ws, serial, presetKey = 'std', displayId = 0) {
     const q = PRESETS[presetKey] ? presetKey : 'std';
+    const dId = Number.isInteger(Number(displayId)) && Number(displayId) >= 0 ? Number(displayId) : 0;
     clearTimeout(this.stopTimer);
     this.stopTimer = null;
 
-    if ((this.serial && this.serial !== serial) || (this.proc && this.presetKey !== q)) {
+    if ((this.serial && this.serial !== serial) || (this.proc && (this.presetKey !== q || this.displayId !== dId))) {
       await this.stop();
     }
     this.presetKey = q;
+    this.displayId = dId;
 
     this.clients.add(ws);
     ws.on('close', () => {
@@ -190,7 +193,7 @@ export class ScrcpyManager {
     });
 
     try {
-      await this.ensureStarted(serial, q);
+      await this.ensureStarted(serial, q, dId);
       if (this.width && this.height) {
         ws.sendText(JSON.stringify({ type: 'meta', width: this.width, height: this.height }));
       }
@@ -227,9 +230,10 @@ export class ScrcpyManager {
     }
   }
 
-  async ensureStarted(serial, presetKey = 'std') {
+  async ensureStarted(serial, presetKey = 'std', displayId = 0) {
     const q = PRESETS[presetKey] ? presetKey : 'std';
-    if (this.proc && this.vSock && !this.vSock.destroyed && this.serial === serial && this.presetKey === q) {
+    const dId = Number.isInteger(Number(displayId)) && Number(displayId) >= 0 ? Number(displayId) : 0;
+    if (this.proc && this.vSock && !this.vSock.destroyed && this.serial === serial && this.presetKey === q && this.displayId === dId) {
       return;
     }
     if (this.starting) return this.starting;
@@ -239,6 +243,7 @@ export class ScrcpyManager {
         await this.stop();
         this.serial = serial;
         this.presetKey = q;
+        this.displayId = dId;
         const p = PRESETS[q];
         this.scid = crypto.randomBytes(4).toString('hex').replace(/^[89a-f]/, '1');
         this.localPort = 27183;
@@ -257,7 +262,7 @@ export class ScrcpyManager {
           '-s', serial, 'shell',
           `CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server ${SCRCPY_VER}` +
           ` scid=${this.scid} tunnel_forward=true audio=false control=true` +
-          ` video_codec=h264 max_size=${p.maxSize} max_fps=${p.maxFps} video_bit_rate=${p.bitRate}` +
+          ` display_id=${dId} video_codec=h264 max_size=${p.maxSize} max_fps=${p.maxFps} video_bit_rate=${p.bitRate}` +
           ` send_device_meta=false send_codec_meta=true send_frame_meta=true`
         ];
 
@@ -428,6 +433,25 @@ export class ScrcpyManager {
     } else if (msg.t === 'back_or_on') {
       // scrcpy BACK_OR_SCREEN_ON (type=4, 2 bytes) DOWN + UP
       this.cSock.write(Buffer.from([4, 0, 4, 1]));
+    } else if (msg.t === 'scroll') {
+      // scrcpy v2.7 INJECT_SCROLL_EVENT (type=3, 21 bytes)
+      const x = Math.max(0, Math.round(Number(msg.x) || 0));
+      const y = Math.max(0, Math.round(Number(msg.y) || 0));
+      const w = Math.max(1, Math.round(Number(msg.w) || this.width || 1080));
+      const h = Math.max(1, Math.round(Number(msg.h) || this.height || 2400));
+      const clamp16 = (v) => Math.max(-32768, Math.min(32767, Math.round(v * 32767)));
+      const hs = clamp16(Math.max(-1, Math.min(1, Number(msg.hs) || 0)));
+      const vs = clamp16(Math.max(-1, Math.min(1, Number(msg.vs) || 0)));
+      const buf = Buffer.alloc(21);
+      buf.writeUInt8(3, 0);
+      buf.writeInt32BE(x, 1);
+      buf.writeInt32BE(y, 5);
+      buf.writeUInt16BE(w, 9);
+      buf.writeUInt16BE(h, 11);
+      buf.writeInt16BE(hs, 13);
+      buf.writeInt16BE(vs, 15);
+      buf.writeInt32BE(0, 17); // buttons
+      this.cSock.write(buf);
     } else if (msg.t === 'screen_power') {
       // scrcpy SET_SCREEN_POWER_MODE (type=10, 2 bytes): 0=OFF (OLED dark), 2=NORMAL (ON)
       const mode = msg.on ? 2 : 0;

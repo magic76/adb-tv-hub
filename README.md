@@ -8,15 +8,18 @@ Turn any spare Android phone (especially USB-C HDMI / DeX flagships) into a **ho
 
 ## Features / 核心功能
 
-- **Zero npm dependencies**: Pure Node.js (`>= 18`) + built-in RFC 6455 WebSocket + WebCodecs `VideoDecoder`.
+- **Zero npm dependencies**: Pure Node.js (`>= 18`) + built-in RFC 6455 WebSocket + WebCodecs `VideoDecoder` + built-in SVG QR generator.
 - **Live H.264 Streaming (30–60 FPS)**: Powered by official `scrcpy-server`, with `1080p / 960p / 720p` quality presets and PNG screenshot fallback.
+- **Multi-Display / Samsung DeX Switching**: Auto-detects external HDMI / DeX displays (`display_id`) so you can control the TV display directly.
 - **Physical OLED Screen-Off Control (`🌙 熄屏`)**: Keep streaming & controlling while turning off the spare phone's physical screen to save power and prevent OLED burn-in.
-- **Fullscreen Mode (`⛶`)**: Edge-to-edge mobile remote with a collapsible floating toolbar and quick text overlay.
-- **Couch TV Remote Mode (`🎮 沙發遙控`)**: Large D-Pad (Up/Down/Left/Right/OK), media playback controls, volume/mute, and **One-Click URL / YouTube Casting** — automatically pauses video streaming to save battery while watching TV.
-- **Media App Launcher Wall (`🚀 影音捷徑`)**: Auto-detects installed streaming/media apps (YouTube, Netflix, Disney+, Spotify, KKBOX, Twitch, Bilibili, VLC, Kodi, etc.) plus searchable launcher for all installed 3rd-party apps.
-- **Unicode / Chinese Text Input**: Smart routing — ASCII via `INJECT_TEXT` (works on password fields), Chinese/Unicode/Emoji via `SET_CLIPBOARD + paste`.
-- **Multi-Device Hub & Pairing Wizard (`＋新機`)**: Pair new Android 11+ phones directly from the web UI (`adb pair` → `adb connect` → pin `tcpip 5555`), with automatic LAN → Tailscale fallback.
-- **Family LAN Sharing & Optional PIN (`📡`)**: Listens on `0.0.0.0:8765` so family devices on the same Wi-Fi can connect, with optional 4–16 character PIN lock.
+- **Desktop Mouse Wheel & Keyboard Shortcuts**: Smooth mouse wheel scrolling (`INJECT_SCROLL_EVENT`), `Esc` (Back), `Home`, Arrow keys (D-Pad), and `Enter` (OK).
+- **4-Tab Couch & TV Experience**:
+  - **`📺 串流`**: Live H.264 stream, fullscreen (`⛶`) with collapsible toolbar & quick text overlay.
+  - **`🎮 遙控`**: Large D-Pad, media playback keys, volume/mute, and **One-Click URL / YouTube Casting** (auto-pauses video stream to save battery).
+  - **`🖱 觸控板`**: Zero-bandwidth Air Trackpad for eyes-on-TV couch control.
+  - **`🚀 工具`**: One-click full-res **Screenshot Download**, **Drag-and-Drop APK Installer & File Push** (`/sdcard/Download/`), plus auto-detected Media App Launcher Wall.
+- **USB Auto-Scan & One-Click USB-to-Wi-Fi (`5555`)**: Plug any Android phone into your PC via USB, auto-detect it in `＋新機`, and convert it to wireless `tcpip 5555` in one click.
+- **Family LAN QR Share, Optional PIN & PWA**: Instant scannable **QR Code** in `📡`, optional 4–16 char PIN lock, and **PWA** support (`Add to Home Screen` / standalone desktop window).
 
 ---
 

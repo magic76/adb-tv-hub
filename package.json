@@ -1,6 +1,6 @@
 {
   "name": "adb-tv-hub",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Zero-dependency web remote, H.264 streamer & couch TV Box hub for spare Android phones via ADB.",
   "type": "module",
   "main": "server.mjs",

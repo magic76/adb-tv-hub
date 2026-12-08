@@ -1,0 +1,17 @@
+{
+  "name": "ADB TV Hub",
+  "short_name": "ADB TV Hub",
+  "description": "Zero-dependency Web Remote, H.264 Streamer & Home TV Box Hub",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
